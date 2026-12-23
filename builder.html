@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Puzzle builder</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e6,#14100c);--ink:light-dark(#24160d,#f2e9dc);--mute:light-dark(#6f5e4f,#b3a392);--panel:light-dark(#fffdf8,#1f1913);--line:light-dark(#dfd2bd,#3a2f25);--acc:#b8232b;--ok:#3f7a2e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px;display:grid;gap:14px}
+h1{font-size:34px;line-height:1.05;margin:8px 0 0}
+p{margin:0}.mute{color:var(--mute)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer;font-weight:600}
+input[type=text],input[type=password],textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px;width:100%}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px;background:var(--panel)}
+legend{font-weight:700;padding:0 6px}
+label{display:grid;gap:4px;font-weight:600}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pz{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:10px}
+.pz img{width:96px;height:96px;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px;object-fit:contain;background:#fff}
+#out{font-family:ui-monospace,monospace;font-size:12px;height:120px}
+#st{min-height:24px}
+.bad{color:var(--acc)}.good{color:var(--ok)}
+</style>
+</head>
+<body>
+<main>
+<h1>Puzzle builder</h1>
+<p class="mute">Everything here runs in your browser. Nothing is uploaded. Make the puzzle file here, then replace <b>puzzles.js</b> in your repository with it.</p>
+
+<fieldset><legend>1. Start from your current puzzles (optional)</legend>
+<p class="mute">Pick your existing puzzles.js and type its passphrase to edit the puzzles already in it.</p>
+<div class="row"><input type="file" id="oldf" accept=".js"><input type="password" id="oldpw" placeholder="Current passphrase" style="max-width:260px"><button id="load">Load</button></div>
+</fieldset>
+
+<fieldset><legend>2. Puzzles</legend>
+<p class="mute">Add PNG, GIF or BMP pictures up to 80 × 80 pixels with up to 12 colours. One pixel is one cell. White or transparent pixels are blank cells.</p>
+<input type="file" id="add" accept="image/png,image/gif,image/bmp" multiple>
+<div id="list"></div>
+</fieldset>
+
+<fieldset><legend>3. Text</legend>
+<label>Title<input type="text" id="title" value="Puzzles for you"></label>
+<label>Welcome message<textarea id="welcome" rows="2">Merry Christmas! Pick a puzzle to start.</textarea></label>
+</fieldset>
+
+<fieldset><legend>4. Passphrase and file</legend>
+<label>New passphrase<input type="password" id="pw" autocomplete="new-password"></label>
+<label>Type it again<input type="password" id="pw2" autocomplete="new-password"></label>
+<div class="row"><button id="make">Make puzzles.js</button><button id="dl" disabled>Download puzzles.js</button><button id="cp" disabled>Copy</button></div>
+<p id="st" aria-live="polite"></p>
+<textarea id="out" readonly aria-label="puzzles.js contents"></textarea>
+</fieldset>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+let puzzles=[];
+const st=(t,c)=>{$('st').textContent=t;$('st').className=c||''};
+const b64=u=>btoa(String.fromCharCode(...u));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=(r,g,b)=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+
+function pic(p){const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const x=c.getContext('2d');for(let i=0;i<p.w*p.h;i++){const v=parseInt(p.cells[i],36);if(v===p.blank)continue;x.fillStyle=p.pal[v];x.fillRect(i%p.w,(i/p.w)|0,1,1)}return c.toDataURL()}
+function render(){
+  const L=$('list');L.textContent='';
+  puzzles.forEach((p,i)=>{const d=document.createElement('div');d.className='pz';const im=document.createElement('img');im.src=pic(p);im.alt='';
+    const f=document.createElement('div');f.style.display='grid';f.style.gap='8px';
+    const n=document.createElement('input');n.type='text';n.value=p.name;n.setAttribute('aria-label','Puzzle name');n.oninput=()=>p.name=n.value;
+    const m=document.createElement('input');m.type='text';m.value=p.message||'';m.placeholder='Message shown when solved';m.setAttribute('aria-label','Message when solved');m.oninput=()=>p.message=m.value;
+    const info=document.createElement('p');info.className='mute';info.textContent=`${p.w} × ${p.h}, ${p.pal.length-(p.blank>=0?1:0)} colours`;
+    const r=document.createElement('div');r.className='row';
+    const up=document.createElement('button');up.textContent='Move up';up.disabled=i===0;up.onclick=()=>{[puzzles[i-1],puzzles[i]]=[puzzles[i],puzzles[i-1]];render()};
+    const rm=document.createElement('button');rm.textContent='Remove';rm.onclick=()=>{puzzles.splice(i,1);render()};
+    r.append(up,rm);f.append(n,m,info,r);d.append(im,f);L.append(d)});
+}
+function fromImage(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{
+  const w=img.naturalWidth,h=img.naturalHeight;if(w>80||h>80){rej(`${file.name} is ${w} × ${h}. The limit is 80 × 80.`);return}
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,w,h).data;
+  const pal=[],idx=new Map();let cells='';let blank=-1;
+  for(let i=0;i<w*h;i++){const a=d[i*4+3];let k;
+    if(a<128||(d[i*4]===255&&d[i*4+1]===255&&d[i*4+2]===255)){if(blank<0){blank=pal.length;pal.push('#ffffff')}k=blank}
+    else{const hx=hex(d[i*4],d[i*4+1],d[i*4+2]);if(!idx.has(hx)){idx.set(hx,pal.length);pal.push(hx)}k=idx.get(hx)}
+    cells+=k.toString(36)}
+  const colours=pal.length-(blank>=0?1:0);if(colours>12){rej(`${file.name} has ${colours} colours. The limit is 12.`);return}
+  if(blank<0)blank=-1;
+  res({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:file.name.replace(/\.[^.]+$/,''),message:'',w,h,pal,blank,cells})};
+  img.onerror=()=>rej(`${file.name} could not be read.`);img.src=URL.createObjectURL(file)})}
+$('add').onchange=async e=>{for(const f of e.target.files){try{puzzles.push(await fromImage(f));st(`Added ${f.name}.`,'good')}catch(m){st(m,'bad')}}render();e.target.value=''};
+
+async function key(pass,salt,iter,use){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,[use])}
+$('load').onclick=async()=>{const f=$('oldf').files[0];if(!f){st('Pick your puzzles.js first.','bad');return}
+  const txt=await f.text();const m=txt.match(/PUZZLES_ENC\s*=\s*(\{[\s\S]*\})/);if(!m){st('That file does not look like puzzles.js.','bad');return}
+  try{const E=JSON.parse(m[1]);const k=await key($('oldpw').value,unb64(E.salt),E.iter,'decrypt');const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(E.iv)},k,unb64(E.data));
+    const D=JSON.parse(new TextDecoder().decode(pt));puzzles=D.puzzles||[];$('title').value=D.title||'';$('welcome').value=D.welcome||'';render();st(`Loaded ${puzzles.length} puzzle${puzzles.length===1?'':'s'}.`,'good')}
+  catch(e){st('That passphrase did not work for this file.','bad')}};
+
+let made='';
+$('make').onclick=async()=>{const pw=$('pw').value;if(pw.length<6){st('Use a passphrase of at least 6 characters.','bad');return}if(pw!==$('pw2').value){st('The two passphrases are different.','bad');return}if(!puzzles.length){st('Add at least one puzzle.','bad');return}
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=250000;
+  const k=await key(pw,salt,iter,'encrypt');const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({title:$('title').value,welcome:$('welcome').value,puzzles}))));
+  let s='';for(let i=0;i<data.length;i+=8192)s+=String.fromCharCode(...data.subarray(i,i+8192));
+  made='window.PUZZLES_ENC='+JSON.stringify({v:1,iter,salt:b64(salt),iv:b64(iv),data:btoa(s)})+';\n';
+  $('out').value=made;$('dl').disabled=false;$('cp').disabled=false;st('Done. Download it, then replace puzzles.js in your repository.','good')};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([made],{type:'text/javascript'}));a.download='puzzles.js';document.body.append(a);a.click();a.remove()};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(made);st('Copied.','good')}catch(e){$('out').select();st('Select all the text in the box and copy it.','')}};
+}
+</script>
+</body>
+</html>

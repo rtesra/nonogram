@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Puzzles for you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e6,#14100c);--ink:light-dark(#24160d,#f2e9dc);--mute:light-dark(#6f5e4f,#b3a392);--panel:light-dark(#fffdf8,#1f1913);--line:light-dark(#dfd2bd,#3a2f25);--acc:#b8232b;--ok:#3f7a2e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[hidden]{display:none!important}
+header{background:var(--acc);color:#fff8ef;padding:18px 16px 16px}
+header div{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(28px,6vw,46px);line-height:1.05;margin:0;font-weight:800}
+header button{background:transparent;color:#fff8ef;border-color:rgba(255,248,239,.5)}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 32px;display:grid;gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#lock{max-width:440px;margin:8vh auto 0;padding:0 16px;display:grid;gap:12px}
+#lock h2{font-size:32px;line-height:1.1;margin:0}
+#lock input[type=password]{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px;width:100%}
+#lock label{display:flex;gap:8px;align-items:center;min-height:44px}
+#lock input[type=checkbox]{width:22px;height:22px}
+#lerr{color:var(--acc);min-height:24px;margin:0}
+
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.card{display:grid;gap:8px;text-align:left;padding:14px;min-height:120px;border-radius:14px}
+.card b{font-size:20px;line-height:1.2}
+.card span{color:var(--mute);font-weight:400;font-size:15px}
+.card img{width:96px;height:96px;image-rendering:pixelated;border-radius:6px}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok)}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{width:44px;padding:0;display:grid;place-items:center}
+.sw i{width:30px;height:30px;border-radius:7px;display:block;border:1px solid rgba(0,0,0,.25)}
+.sw[aria-pressed=true]{background:var(--panel);color:var(--ink);border:3px solid var(--ink)}
+.sw b{font-size:20px;line-height:1}
+#focus{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:6px;font-size:14px}
+.ln{display:flex;gap:8px;align-items:flex-start}
+.ln>span{flex:none;width:96px;color:var(--mute);padding-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chips s{text-decoration:none;min-width:24px;height:24px;padding:0 4px;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:13px}
+.ln.done>span{color:var(--ok);font-weight:700}
+.board{position:relative;height:min(66vh,760px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+#vp{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
+#vp.paint{touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#msg{padding:10px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+#msg.good{border-color:var(--ok)}#msg.bad{border-color:var(--acc)}
+#win{background:var(--panel);border:2px solid var(--ok);border-radius:14px;padding:16px;gap:14px;align-items:center;flex-wrap:wrap;display:flex}
+#win img{width:240px;height:240px;image-rendering:pixelated;border-radius:8px;object-fit:contain}
+#win h2{margin:0 0 4px;font-size:30px;line-height:1.1}
+details{color:var(--mute);font-size:15px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div><h1 id="title">Puzzles for you</h1><button id="back" hidden>All puzzles</button></div></header>
+
+<section id="lock">
+<h2>Enter the passphrase</h2>
+<form id="lf">
+<div style="display:grid;gap:10px">
+<input type="password" id="pw" autocomplete="current-password" aria-label="Passphrase" placeholder="Passphrase">
+<label><input type="checkbox" id="rem" checked> Remember on this device</label>
+<button type="submit">Unlock</button>
+<p id="lerr" aria-live="polite"></p>
+</div>
+</form>
+</section>
+
+<main class="wrap" id="home" hidden>
+<p id="welcome" style="margin:0;font-size:18px"></p>
+<div id="list"></div>
+<div class="bar"><button id="forget">Lock and forget passphrase</button></div>
+</main>
+
+<main class="wrap" id="game" hidden>
+<div class="bar" id="pal" aria-label="Colours"></div>
+<div class="bar">
+<button id="mPaint" aria-pressed="true">Paint</button>
+<button id="mMove" aria-pressed="false">Move</button>
+<button id="zOut" aria-label="Zoom out">−</button>
+<button id="zIn" aria-label="Zoom in">+</button>
+<button id="marg" aria-pressed="false">All clues</button>
+<button id="undo">Undo</button>
+<button id="check">Check</button>
+</div>
+<div id="focus" aria-live="polite">
+<div class="ln" id="lr"><span>Row</span><div class="chips"></div></div>
+<div class="ln" id="lc"><span>Column</span><div class="chips"></div></div>
+</div>
+<div class="board"><div id="vp" class="paint"><div id="sp"></div></div><canvas id="cv"></canvas></div>
+<div id="msg">Tap a cell to see its row and column clues. Use Move to scroll around.</div>
+<div id="win" hidden><img id="winImg" alt="The finished picture"><div><h2>You solved it!</h2><p id="winTxt"></p></div></div>
+<details><summary>How to play</summary>
+<p>Each number is a run of cells in that colour, in order from left to right or top to bottom. Runs of the same colour have at least one blank cell between them. Runs of different colours can touch.</p>
+<p>Pick a colour and tap or drag to fill cells. Use ✕ to mark cells you know are blank, and ⌫ to clear. Paint fills cells, Move lets you scroll around the grid. Check shows how many filled cells are wrong. Progress is saved on this device.</p>
+</details>
+<div class="bar"><button id="reset">Start over</button><span id="rs" style="color:var(--mute);font-size:14px"></span></div>
+</main>
+
+<script src="puzzles.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const KP='nono-gift-pass',EMPTY=255,X=254;
+let PZ=null;
+
+/* ---------- unlock ---------- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(pass){
+  const E=window.PUZZLES_ENC;if(!E)throw new Error('missing');
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(E.salt),iterations:E.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(E.iv)},key,b64(E.data));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function unlock(pass,remember){
+  try{PZ=await decrypt(pass)}catch(e){$('lerr').textContent=window.PUZZLES_ENC?'That passphrase did not work. Try again.':'The puzzle file is missing.';return false}
+  try{if(remember)localStorage.setItem(KP,pass);else localStorage.removeItem(KP)}catch(e){}
+  $('lock').hidden=true;showHome();return true;
+}
+$('lf').addEventListener('submit',e=>{e.preventDefault();$('lerr').textContent='Unlocking…';unlock($('pw').value,$('rem').checked)});
+$('forget').onclick=()=>{try{localStorage.removeItem(KP)}catch(e){}PZ=null;$('home').hidden=true;$('lock').hidden=false;$('pw').value='';$('lerr').textContent=''};
+
+/* ---------- puzzle helpers ---------- */
+function ink(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000>150?'#1a1009':'#fff'}
+function progKey(p){return 'nono-gift-prog-'+p.id}
+function loadProg(p){try{return localStorage.getItem(progKey(p))}catch(e){return null}}
+function solved(p){try{return localStorage.getItem(progKey(p)+'-done')==='1'}catch(e){return false}}
+function pic(p){const c=document.createElement('canvas');c.width=p.w;c.height=p.h;const x=c.getContext('2d');const s=p.cells;for(let i=0;i<p.w*p.h;i++){const v=parseInt(s[i],36);if(v===p.blank)continue;x.fillStyle=p.pal[v];x.fillRect(i%p.w,(i/p.w)|0,1,1)}return c.toDataURL()}
+function pct(p){const u=loadProg(p);if(!u)return 0;let f=0,t=0;for(let i=0;i<p.w*p.h;i++){const v=parseInt(p.cells[i],36);if(v===p.blank)continue;t++;if(u[i]===p.cells[i])f++}return t?Math.round(f/t*100):0}
+
+/* ---------- home ---------- */
+function showHome(){
+  $('game').hidden=true;$('back').hidden=true;$('home').hidden=false;$('title').textContent=PZ.title||'Puzzles for you';
+  $('welcome').textContent=PZ.welcome||'';
+  const L=$('list');L.textContent='';
+  PZ.puzzles.forEach((p,i)=>{const b=document.createElement('button');b.className='card';
+    const t=document.createElement('b');t.textContent=p.name;const s=document.createElement('span');const done=solved(p),k=pct(p);
+    s.textContent=`${p.w} × ${p.h} · ${done?'Solved':k?k+'% filled':'Not started'}`;b.append(t,s);
+    if(done){const im=document.createElement('img');im.src=pic(p);im.alt='';b.append(im)}
+    const pr=document.createElement('div');pr.className='prog';const bar=document.createElement('i');bar.style.width=(done?100:k)+'%';pr.append(bar);b.append(pr);
+    b.onclick=()=>openGame(i);L.append(b)});
+}
+$('back').onclick=()=>{saveNow();showHome()};
+
+/* ---------- game ---------- */
+let P,W,H,sol,user,BL,RC,CC,MR,MC,tool,paint=true,cs,showM,foc,flash=null,undoS=[];
+const vp=$('vp'),sp=$('sp'),cv=$('cv'),ctx=cv.getContext('2d');
+function clue(get,n){const o=[];let p=-1;for(let k=0;k<n;k++){const v=get(k);if(v===BL||v===EMPTY||v===X){p=-1;continue}if(v===p)o[o.length-1][1]++;else o.push([v,1]);p=v}return o}
+function enc(){return Array.from(user,v=>v===EMPTY?'.':v===X?'x':v.toString(36)).join('')}
+function dec(s){if(typeof s!=='string'||s.length!==W*H)return;for(let i=0;i<W*H;i++){const c=s[i];user[i]=c==='.'?EMPTY:c==='x'?X:parseInt(c,36)}}
+function saveNow(){if(!P)return;try{localStorage.setItem(progKey(P),enc())}catch(e){}}
+function openGame(i){
+  P=PZ.puzzles[i];W=P.w;H=P.h;BL=P.blank;sol=Uint8Array.from(P.cells,c=>parseInt(c,36));user=new Uint8Array(W*H).fill(EMPTY);dec(loadProg(P));undoS=[];flash=null;
+  RC=[];CC=[];for(let y=0;y<H;y++)RC.push(clue(k=>sol[y*W+k],W));for(let x=0;x<W;x++)CC.push(clue(k=>sol[k*W+x],H));
+  MR=Math.max(1,...RC.map(c=>c.length));MC=Math.max(1,...CC.map(c=>c.length));
+  const used=[...new Set(sol)].filter(v=>v!==BL).sort((a,b)=>a-b);tool=used[0];
+  $('pal').innerHTML=used.map(v=>`<button class="sw" data-v="${v}" aria-label="Colour ${v+1}"><i style="background:${P.pal[v]}"></i></button>`).join('')+`<button class="sw" data-v="${X}" aria-label="Mark blank"><b>✕</b></button><button class="sw" data-v="${EMPTY}" aria-label="Eraser"><b>⌫</b></button>`;
+  palUI();cs=innerWidth<700?12:16;showM=innerWidth>=900;$('marg').ariaPressed=showM;foc=[W>>1,0];
+  $('home').hidden=true;$('game').hidden=false;$('back').hidden=false;$('title').textContent=P.name;$('win').hidden=true;msg('Tap a cell to see its row and column clues. Use Move to scroll around.');
+  layout();focusUI();const r=vp.getBoundingClientRect();vp.scrollLeft=(W*cs+mw()-r.width)/2;vp.scrollTop=0;draw();won(true);
+}
+function palUI(){for(const b of $('pal').children)b.ariaPressed=+b.dataset.v===tool}
+$('pal').onclick=e=>{const b=e.target.closest('.sw');if(b){tool=+b.dataset.v;palUI()}};
+const mw=()=>showM?MR*Math.max(cs,16):0,mh=()=>showM?MC*Math.max(cs,16):0;
+function layout(){if(!P||$('game').hidden)return;sp.style.width=(mw()+W*cs+2)+'px';sp.style.height=(mh()+H*cs+2)+'px';const d=devicePixelRatio||1;cv.width=vp.clientWidth*d;cv.height=vp.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+function draw(){
+  if(!P)return;
+  const VW=vp.clientWidth,VH=vp.clientHeight,MW=mw(),MH=mh(),ox=MW-vp.scrollLeft,oy=MH-vp.scrollTop,bg=getComputedStyle(document.body).backgroundColor;
+  ctx.clearRect(0,0,VW,VH);
+  const x0=Math.max(0,Math.floor((MW-ox)/cs)),x1=Math.min(W,Math.ceil((VW-ox)/cs)),y0=Math.max(0,Math.floor((MH-oy)/cs)),y1=Math.min(H,Math.ceil((VH-oy)/cs));
+  ctx.save();ctx.beginPath();ctx.rect(MW,MH,VW-MW,VH-MH);ctx.clip();
+  ctx.fillStyle='#fffdf8';ctx.fillRect(ox,oy,W*cs,H*cs);
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=user[y*W+x],px=ox+x*cs,py=oy+y*cs;
+    if(v===X){ctx.strokeStyle='#9a8b7a';ctx.lineWidth=1.2;const m=cs*.28;ctx.beginPath();ctx.moveTo(px+m,py+m);ctx.lineTo(px+cs-m,py+cs-m);ctx.moveTo(px+cs-m,py+m);ctx.lineTo(px+m,py+cs-m);ctx.stroke()}
+    else if(v!==EMPTY){ctx.fillStyle=P.pal[v];ctx.fillRect(px,py,cs,cs)}}
+  ctx.fillStyle='rgba(184,35,43,.10)';ctx.fillRect(ox,oy+foc[1]*cs,W*cs,cs);ctx.fillRect(ox+foc[0]*cs,oy,cs,H*cs);
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(60,40,20,.18)';ctx.beginPath();
+  for(let k=x0;k<=x1;k++){const p=Math.round(ox+k*cs)+.5;ctx.moveTo(p,oy+y0*cs);ctx.lineTo(p,oy+y1*cs)}
+  for(let k=y0;k<=y1;k++){const p=Math.round(oy+k*cs)+.5;ctx.moveTo(ox+x0*cs,p);ctx.lineTo(ox+x1*cs,p)}ctx.stroke();
+  ctx.strokeStyle='rgba(60,40,20,.55)';ctx.beginPath();
+  for(let k=Math.ceil(x0/5)*5;k<=x1;k+=5){const p=Math.round(ox+k*cs)+.5;ctx.moveTo(p,oy+y0*cs);ctx.lineTo(p,oy+y1*cs)}
+  for(let k=Math.ceil(y0/5)*5;k<=y1;k+=5){const p=Math.round(oy+k*cs)+.5;ctx.moveTo(ox+x0*cs,p);ctx.lineTo(ox+x1*cs,p)}ctx.stroke();
+  ctx.strokeStyle='#b8232b';ctx.lineWidth=2;ctx.strokeRect(ox+foc[0]*cs+1,oy+foc[1]*cs+1,cs-2,cs-2);
+  if(flash){ctx.strokeStyle='#ff00b4';for(const i of flash){const x=i%W,y=(i/W)|0;if(x>=x0&&x<x1&&y>=y0&&y<y1)ctx.strokeRect(ox+x*cs+1,oy+y*cs+1,cs-2,cs-2)}}
+  ctx.restore();
+  if(showM){const cw=Math.max(cs,16);ctx.font=`700 ${Math.min(cs,cw)*.62}px Figtree,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.save();ctx.beginPath();ctx.rect(0,MH,MW,VH-MH);ctx.clip();ctx.fillStyle=bg;ctx.fillRect(0,MH,MW,VH);
+    for(let y=y0;y<y1;y++){const c=RC[y];for(let j=0;j<c.length;j++){const px=MW-(c.length-j)*cw,py=oy+y*cs;ctx.fillStyle=P.pal[c[j][0]];ctx.fillRect(px+.5,py+.5,cw-1,cs-1);if(cs>=11){ctx.fillStyle=ink(P.pal[c[j][0]]);ctx.fillText(c[j][1],px+cw/2,py+cs/2+1)}}}
+    ctx.restore();ctx.save();ctx.beginPath();ctx.rect(MW,0,VW-MW,MH);ctx.clip();ctx.fillStyle=bg;ctx.fillRect(MW,0,VW,MH);
+    for(let x=x0;x<x1;x++){const c=CC[x];for(let j=0;j<c.length;j++){const py=MH-(c.length-j)*cw,px=ox+x*cs;ctx.fillStyle=P.pal[c[j][0]];ctx.fillRect(px+.5,py+.5,cs-1,cw-1);if(cs>=11){ctx.fillStyle=ink(P.pal[c[j][0]]);ctx.fillText(c[j][1],px+cs/2,py+cw/2+1)}}}
+    ctx.restore();ctx.fillStyle=bg;ctx.fillRect(0,0,MW,MH)}
+}
+vp.addEventListener('scroll',req,{passive:true});
+const ro=new ResizeObserver(layout);ro.observe(vp);
+function lineOK(get,n,c){const u=clue(get,n);return u.length===c.length&&u.every((r,i)=>r[0]===c[i][0]&&r[1]===c[i][1])}
+function chips(el,c){el.textContent='';for(const[v,n]of c){const s=document.createElement('s');s.style.background=P.pal[v];s.style.color=ink(P.pal[v]);s.textContent=n;el.append(s)}}
+function focusUI(){const[x,y]=foc,r=$('lr'),c=$('lc'),ro=lineOK(k=>user[y*W+k],W,RC[y]),co=lineOK(k=>user[k*W+x],H,CC[x]);
+  r.querySelector('span').textContent='Row '+(y+1)+(ro?' ✓':'');c.querySelector('span').textContent='Column '+(x+1)+(co?' ✓':'');
+  r.classList.toggle('done',ro);c.classList.toggle('done',co);chips(r.querySelector('.chips'),RC[y]);chips(c.querySelector('.chips'),CC[x])}
+function cellAt(e){const r=vp.getBoundingClientRect(),x=Math.floor((e.clientX-r.left+vp.scrollLeft-mw())/cs),y=Math.floor((e.clientY-r.top+vp.scrollTop-mh())/cs);return x<0||y<0||x>=W||y>=H?null:[x,y]}
+let down=false,last=null,sx0=0,sy0=0;
+const put=(x,y)=>{user[y*W+x]=tool};
+vp.addEventListener('pointerdown',e=>{sx0=e.clientX;sy0=e.clientY;const c=cellAt(e);if(!paint||!c)return;e.preventDefault();undoS.push(user.slice());if(undoS.length>60)undoS.shift();flash=null;down=true;last=c;vp.setPointerCapture(e.pointerId);put(...c);foc=c;draw()});
+vp.addEventListener('pointermove',e=>{if(!down)return;const c=cellAt(e);if(!c||(c[0]===last[0]&&c[1]===last[1]))return;const n=Math.max(Math.abs(c[0]-last[0]),Math.abs(c[1]-last[1]));for(let k=1;k<=n;k++)put(Math.round(last[0]+(c[0]-last[0])*k/n),Math.round(last[1]+(c[1]-last[1])*k/n));last=c;foc=c;req()});
+vp.addEventListener('pointerup',e=>{if(down){down=false;saveNow();focusUI();won();return}if(!paint&&Math.hypot(e.clientX-sx0,e.clientY-sy0)<8){const c=cellAt(e);if(c){foc=c;focusUI();draw()}}});
+vp.addEventListener('pointercancel',()=>{if(down){down=false;saveNow();focusUI()}});
+function setMode(p){paint=p;$('mPaint').ariaPressed=p;$('mMove').ariaPressed=!p;vp.classList.toggle('paint',p)}
+$('mPaint').onclick=()=>setMode(true);$('mMove').onclick=()=>setMode(false);
+function zoom(d){const r=vp.getBoundingClientRect(),cx=(vp.scrollLeft+r.width/2-mw())/cs,cy=(vp.scrollTop+r.height/2-mh())/cs;cs=Math.max(6,Math.min(36,cs+d));layout();vp.scrollLeft=cx*cs+mw()-r.width/2;vp.scrollTop=cy*cs+mh()-r.height/2;draw()}
+$('zIn').onclick=()=>zoom(2);$('zOut').onclick=()=>zoom(-2);
+$('marg').onclick=()=>{showM=!showM;$('marg').ariaPressed=showM;layout()};
+$('undo').onclick=()=>{if(!undoS.length)return;user=undoS.pop();flash=null;saveNow();draw();focusUI()};
+function msg(t,c){$('msg').textContent=t;$('msg').className=c||''}
+$('check').onclick=()=>{const bad=[];let left=0;for(let i=0;i<W*H;i++){const u=user[i],s=sol[i];if(u!==EMPTY&&u!==X&&u!==s)bad.push(i);if(s!==BL&&u!==s)left++}
+  flash=bad.length?bad:null;draw();
+  if(!bad.length)msg(left?`No mistakes so far. ${left} cells still to fill.`:'All correct!','good');else{msg(`${bad.length} filled ${bad.length===1?'cell is':'cells are'} wrong, outlined in pink.`,'bad');setTimeout(()=>{flash=null;draw()},4000)}};
+let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('rs').textContent='Tap Start over again to clear the whole grid.';setTimeout(()=>{armed=false;$('rs').textContent=''},4000);return}
+  armed=false;$('rs').textContent='';undoS.push(user.slice());user.fill(EMPTY);saveNow();draw();focusUI();$('win').hidden=true;msg('Cleared. Undo brings it back.')};
+function won(quiet){for(let i=0;i<W*H;i++){const s=sol[i],u=user[i];if(s!==BL&&u!==s)return;if(s===BL&&u!==EMPTY&&u!==X)return}
+  try{localStorage.setItem(progKey(P)+'-done','1')}catch(e){}
+  $('winImg').src=pic(P);$('winTxt').textContent=P.message||'';$('win').hidden=false;msg('Solved!','good');if(!quiet)$('win').scrollIntoView({block:'nearest'})}
+
+/* ---------- start ---------- */
+let saved=null;try{saved=localStorage.getItem(KP)}catch(e){}
+if(saved)unlock(saved,true).then(ok=>{if(!ok)$('lerr').textContent=''});
+}
+</script>
+</body>
+</html>
