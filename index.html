@@ -50,6 +50,7 @@ header button{background:transparent;color:#fff8ef;border-color:rgba(255,248,239
 .chips s{text-decoration:none;min-width:24px;height:24px;padding:0 4px;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:13px}
 .ln.done>span{color:var(--ok);font-weight:700}
 .board{position:relative;height:min(66vh,760px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+@media (min-width:900px){.board{height:85vh}}
 #vp{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
 #vp.paint{touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -90,6 +91,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <button id="mMove" aria-pressed="false">Move</button>
 <button id="zOut" aria-label="Zoom out">−</button>
 <button id="zIn" aria-label="Zoom in">+</button>
+<button id="fit" aria-pressed="false">Fit</button>
 <button id="marg" aria-pressed="false">All clues</button>
 <button id="undo">Undo</button>
 <button id="check">Check</button>
@@ -103,7 +105,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <div id="win" hidden><img id="winImg" alt="The finished picture"><div><h2>You solved it!</h2><p id="winTxt"></p></div></div>
 <details><summary>How to play</summary>
 <p>Each number is a run of cells in that colour, in order from left to right or top to bottom. Runs of the same colour have at least one blank cell between them. Runs of different colours can touch.</p>
-<p>Pick a colour and tap or drag to fill cells. Use ✕ to mark cells you know are blank, and ⌫ to clear. Paint fills cells, Move lets you scroll around the grid. Check shows how many filled cells are wrong. Progress is saved on this device.</p>
+<p>Pick a colour and tap or drag to fill cells. Use ✕ to mark cells you know are blank, and ⌫ to clear. Paint fills cells, Move lets you scroll around the grid. Fit shows the whole grid, and All clues pins the clues beside it. If a line is marked …, tap a cell in it to see all its clues above the grid. Check shows how many filled cells are wrong. Progress is saved on this device.</p>
 </details>
 <div class="bar"><button id="reset">Start over</button><span id="rs" style="color:var(--mute);font-size:14px"></span></div>
 </main>
@@ -155,7 +157,7 @@ function showHome(){
 $('back').onclick=()=>{saveNow();showHome()};
 
 /* ---------- game ---------- */
-let P,W,H,sol,user,BL,RC,CC,MR,MC,tool,paint=true,cs,showM,foc,flash=null,undoS=[];
+let P,W,H,sol,user,BL,RC,CC,MR,MC,tool,paint=true,cs,showM,fitted=false,foc,flash=null,undoS=[];
 const vp=$('vp'),sp=$('sp'),cv=$('cv'),ctx=cv.getContext('2d');
 function clue(get,n){const o=[];let p=-1;for(let k=0;k<n;k++){const v=get(k);if(v===BL||v===EMPTY||v===X){p=-1;continue}if(v===p)o[o.length-1][1]++;else o.push([v,1]);p=v}return o}
 function enc(){return Array.from(user,v=>v===EMPTY?'.':v===X?'x':v.toString(36)).join('')}
@@ -167,18 +169,23 @@ function openGame(i){
   MR=Math.max(1,...RC.map(c=>c.length));MC=Math.max(1,...CC.map(c=>c.length));
   const used=[...new Set(sol)].filter(v=>v!==BL).sort((a,b)=>a-b);tool=used[0];
   $('pal').innerHTML=used.map(v=>`<button class="sw" data-v="${v}" aria-label="Colour ${v+1}"><i style="background:${P.pal[v]}"></i></button>`).join('')+`<button class="sw" data-v="${X}" aria-label="Mark blank"><b>✕</b></button><button class="sw" data-v="${EMPTY}" aria-label="Eraser"><b>⌫</b></button>`;
-  palUI();cs=innerWidth<700?12:16;showM=innerWidth>=900;$('marg').ariaPressed=showM;foc=[W>>1,0];
+  palUI();cs=innerWidth<700?12:16;showM=false;fitted=innerWidth>=900;foc=[W>>1,0];
   $('home').hidden=true;$('game').hidden=false;$('back').hidden=false;$('title').textContent=P.name;$('win').hidden=true;msg('Tap a cell to see its row and column clues. Use Move to scroll around.');
-  layout();focusUI();const r=vp.getBoundingClientRect();vp.scrollLeft=(W*cs+mw()-r.width)/2;vp.scrollTop=0;draw();won(true);
+  layout();focusUI();const r=vp.getBoundingClientRect();vp.scrollLeft=(W*cs+mw()-r.width)/2;vp.scrollTop=0;draw();won(true);if(fitted)showBoard();
 }
 function palUI(){for(const b of $('pal').children)b.ariaPressed=+b.dataset.v===tool}
 $('pal').onclick=e=>{const b=e.target.closest('.sw');if(b){tool=+b.dataset.v;palUI()}};
-const mw=()=>showM?MR*Math.max(cs,16):0,mh=()=>showM?MC*Math.max(cs,16):0;
-function layout(){if(!P||$('game').hidden)return;sp.style.width=(mw()+W*cs+2)+'px';sp.style.height=(mh()+H*cs+2)+'px';const d=devicePixelRatio||1;cv.width=vp.clientWidth*d;cv.height=vp.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+// Pinned clues get at most a third of the board, or long lines would cover the grid.
+const cw=()=>Math.max(cs,16),slots=(n,size)=>Math.min(n,Math.max(2,Math.floor(size*.34/cw())));
+const mw=()=>showM?slots(MR,vp.clientWidth)*cw():0,mh=()=>showM?slots(MC,vp.clientHeight)*cw():0;
+// Centres a grid smaller than the board; 0 once it scrolls.
+const gx=()=>showM?0:Math.max(0,Math.floor((vp.clientWidth-W*cs-2)/2)),gy=()=>showM?0:Math.max(0,Math.floor((vp.clientHeight-H*cs-2)/2));
+const fitCs=()=>Math.max(2,Math.min(36,Math.floor(Math.min((vp.clientWidth-2)/W,(vp.clientHeight-2)/H))));
+function layout(){if(!P||$('game').hidden)return;if(fitted)cs=fitCs();$('fit').ariaPressed=fitted;$('marg').ariaPressed=showM;sp.style.width=(mw()+W*cs+2)+'px';sp.style.height=(mh()+H*cs+2)+'px';const d=devicePixelRatio||1;cv.width=vp.clientWidth*d;cv.height=vp.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);draw()}
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
 function draw(){
   if(!P)return;
-  const VW=vp.clientWidth,VH=vp.clientHeight,MW=mw(),MH=mh(),ox=MW-vp.scrollLeft,oy=MH-vp.scrollTop,bg=getComputedStyle(document.body).backgroundColor;
+  const VW=vp.clientWidth,VH=vp.clientHeight,MW=mw(),MH=mh(),ox=MW+gx()-vp.scrollLeft,oy=MH+gy()-vp.scrollTop,bg=getComputedStyle(document.body).backgroundColor;
   ctx.clearRect(0,0,VW,VH);
   const x0=Math.max(0,Math.floor((MW-ox)/cs)),x1=Math.min(W,Math.ceil((VW-ox)/cs)),y0=Math.max(0,Math.floor((MH-oy)/cs)),y1=Math.min(H,Math.ceil((VH-oy)/cs));
   ctx.save();ctx.beginPath();ctx.rect(MW,MH,VW-MW,VH-MH);ctx.clip();
@@ -196,11 +203,13 @@ function draw(){
   ctx.strokeStyle='#b8232b';ctx.lineWidth=2;ctx.strokeRect(ox+foc[0]*cs+1,oy+foc[1]*cs+1,cs-2,cs-2);
   if(flash){ctx.strokeStyle='#ff00b4';for(const i of flash){const x=i%W,y=(i/W)|0;if(x>=x0&&x<x1&&y>=y0&&y<y1)ctx.strokeRect(ox+x*cs+1,oy+y*cs+1,cs-2,cs-2)}}
   ctx.restore();
-  if(showM){const cw=Math.max(cs,16);ctx.font=`700 ${Math.min(cs,cw)*.62}px Figtree,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(showM){const w=cw(),nx=MW/w,ny=MH/w,cut=(c,n)=>c.length>n?[null,...c.slice(1-n)]:c;
+    const chip=(q,px,py,a,b)=>{ctx.fillStyle=q?P.pal[q[0]]:'#8a7d70';ctx.fillRect(px+.5,py+.5,a-1,b-1);if(cs>=11){ctx.fillStyle=q?ink(P.pal[q[0]]):'#fff';ctx.fillText(q?q[1]:'…',px+a/2,py+b/2+1)}};
+    ctx.font=`700 ${Math.min(cs,w)*.62}px Figtree,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.save();ctx.beginPath();ctx.rect(0,MH,MW,VH-MH);ctx.clip();ctx.fillStyle=bg;ctx.fillRect(0,MH,MW,VH);
-    for(let y=y0;y<y1;y++){const c=RC[y];for(let j=0;j<c.length;j++){const px=MW-(c.length-j)*cw,py=oy+y*cs;ctx.fillStyle=P.pal[c[j][0]];ctx.fillRect(px+.5,py+.5,cw-1,cs-1);if(cs>=11){ctx.fillStyle=ink(P.pal[c[j][0]]);ctx.fillText(c[j][1],px+cw/2,py+cs/2+1)}}}
+    for(let y=y0;y<y1;y++){const c=cut(RC[y],nx);c.forEach((q,j)=>chip(q,MW-(c.length-j)*w,oy+y*cs,w,cs))}
     ctx.restore();ctx.save();ctx.beginPath();ctx.rect(MW,0,VW-MW,MH);ctx.clip();ctx.fillStyle=bg;ctx.fillRect(MW,0,VW,MH);
-    for(let x=x0;x<x1;x++){const c=CC[x];for(let j=0;j<c.length;j++){const py=MH-(c.length-j)*cw,px=ox+x*cs;ctx.fillStyle=P.pal[c[j][0]];ctx.fillRect(px+.5,py+.5,cs-1,cw-1);if(cs>=11){ctx.fillStyle=ink(P.pal[c[j][0]]);ctx.fillText(c[j][1],px+cs/2,py+cw/2+1)}}}
+    for(let x=x0;x<x1;x++){const c=cut(CC[x],ny);c.forEach((q,j)=>chip(q,ox+x*cs,MH-(c.length-j)*w,cs,w))}
     ctx.restore();ctx.fillStyle=bg;ctx.fillRect(0,0,MW,MH)}
 }
 vp.addEventListener('scroll',req,{passive:true});
@@ -210,7 +219,7 @@ function chips(el,c){el.textContent='';for(const[v,n]of c){const s=document.crea
 function focusUI(){const[x,y]=foc,r=$('lr'),c=$('lc'),ro=lineOK(k=>user[y*W+k],W,RC[y]),co=lineOK(k=>user[k*W+x],H,CC[x]);
   r.querySelector('span').textContent='Row '+(y+1)+(ro?' ✓':'');c.querySelector('span').textContent='Column '+(x+1)+(co?' ✓':'');
   r.classList.toggle('done',ro);c.classList.toggle('done',co);chips(r.querySelector('.chips'),RC[y]);chips(c.querySelector('.chips'),CC[x])}
-function cellAt(e){const r=vp.getBoundingClientRect(),x=Math.floor((e.clientX-r.left+vp.scrollLeft-mw())/cs),y=Math.floor((e.clientY-r.top+vp.scrollTop-mh())/cs);return x<0||y<0||x>=W||y>=H?null:[x,y]}
+function cellAt(e){const r=vp.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(px<mw()||py<mh())return null;const x=Math.floor((px+vp.scrollLeft-mw()-gx())/cs),y=Math.floor((py+vp.scrollTop-mh()-gy())/cs);return x<0||y<0||x>=W||y>=H?null:[x,y]}
 let down=false,last=null,sx0=0,sy0=0;
 const put=(x,y)=>{user[y*W+x]=tool};
 vp.addEventListener('pointerdown',e=>{sx0=e.clientX;sy0=e.clientY;const c=cellAt(e);if(!paint||!c)return;e.preventDefault();undoS.push(user.slice());if(undoS.length>60)undoS.shift();flash=null;down=true;last=c;vp.setPointerCapture(e.pointerId);put(...c);foc=c;draw()});
@@ -219,9 +228,16 @@ vp.addEventListener('pointerup',e=>{if(down){down=false;saveNow();focusUI();won(
 vp.addEventListener('pointercancel',()=>{if(down){down=false;saveNow();focusUI()}});
 function setMode(p){paint=p;$('mPaint').ariaPressed=p;$('mMove').ariaPressed=!p;vp.classList.toggle('paint',p)}
 $('mPaint').onclick=()=>setMode(true);$('mMove').onclick=()=>setMode(false);
-function zoom(d){const r=vp.getBoundingClientRect(),cx=(vp.scrollLeft+r.width/2-mw())/cs,cy=(vp.scrollTop+r.height/2-mh())/cs;cs=Math.max(6,Math.min(36,cs+d));layout();vp.scrollLeft=cx*cs+mw()-r.width/2;vp.scrollTop=cy*cs+mh()-r.height/2;draw()}
+// Changes zoom and pinned clues, keeping the cell at `at` (default: mid-view) centred.
+function view(n,m,fit,at){const w=()=>vp.clientWidth+mw(),h=()=>vp.clientHeight+mh();
+  const[cx,cy]=at||[(vp.scrollLeft+w()/2-mw()-gx())/cs,(vp.scrollTop+h()/2-mh()-gy())/cs];
+  cs=n;showM=m;fitted=fit;layout();vp.scrollLeft=cx*cs+mw()-w()/2;vp.scrollTop=cy*cs+mh()-h()/2;draw()}
+const showBoard=()=>vp.parentElement.scrollIntoView({block:'end'});
+function zoom(d){view(Math.max(Math.min(6,fitCs()),Math.min(36,cs+d)),showM,false,fitted?[foc[0]+.5,foc[1]+.5]:null)}
 $('zIn').onclick=()=>zoom(2);$('zOut').onclick=()=>zoom(-2);
-$('marg').onclick=()=>{showM=!showM;$('marg').ariaPressed=showM;layout()};
+$('fit').onclick=()=>{view(cs,false,true);showBoard()};
+// Clue numbers need cells of 11px or more to be drawn.
+$('marg').onclick=()=>view(showM?cs:Math.max(cs,innerWidth<700?12:16),!showM,false,fitted?[foc[0]+.5,foc[1]+.5]:null);
 $('undo').onclick=()=>{if(!undoS.length)return;user=undoS.pop();flash=null;saveNow();draw();focusUI()};
 function msg(t,c){$('msg').textContent=t;$('msg').className=c||''}
 $('check').onclick=()=>{const bad=[];let left=0;for(let i=0;i<W*H;i++){const u=user[i],s=sol[i];if(u!==EMPTY&&u!==X&&u!==s)bad.push(i);if(s!==BL&&u!==s)left++}
