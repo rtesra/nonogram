@@ -49,11 +49,22 @@ header button{background:transparent;color:#fff8ef;border-color:rgba(255,248,239
 .sw i{width:20px;height:20px;border-radius:5px;display:block;border:1px solid rgba(0,0,0,.25)}
 .stage .sw[aria-pressed=true]{background:var(--panel);color:var(--ink);border:3px solid var(--ink)}
 .sw b{font-size:14px;line-height:1}
-@media (max-width:699px){#game{padding-left:6px;padding-right:6px}.stage .bar{gap:3px}.stage button{padding:0 6px;font-size:12px}.stage .sw{width:28px}.stage .er{width:auto;padding:0 5px}}
 .playing header{height:48px;padding:6px 16px}
 .playing header div{flex-wrap:nowrap}
 .playing h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .playing header button{min-height:34px;font-size:13px;flex:none}
+@media (max-width:699px){
+#game{padding:3px 4px 24px}
+.stage{height:calc(100vh - 35px);height:calc(100dvh - 35px);gap:3px}
+.stage .bar{gap:3px}
+.stage button{min-height:27px;padding:0 6px;font-size:12px;border-radius:7px}
+.stage .sw{width:26px;min-height:27px;height:27px}
+.stage .er{width:auto;padding:0 5px}
+#pal{padding-bottom:3px}
+.playing header{height:32px;padding:2px 8px}
+.playing h1{font-size:16px}
+.playing header button{min-height:26px;font-size:12px;padding:0 8px;border-radius:7px}
+}
 .board{position:relative;flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
 #vp{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
 #vp.paint{touch-action:none}
