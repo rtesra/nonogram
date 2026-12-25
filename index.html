@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Puzzles for you</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,44 +39,40 @@ header button{background:transparent;color:#fff8ef;border-color:rgba(255,248,239
 .prog i{display:block;height:100%;background:var(--ok)}
 
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#game{padding-top:6px}
-.stage{height:calc(100vh - 54px);height:calc(100dvh - 54px);display:flex;flex-direction:column;gap:6px}
-.stage .bar{gap:4px}
-.stage button{min-height:34px;padding:0 8px;font-size:13px;border-radius:8px}
-#pal{justify-content:center;padding-bottom:6px}
-.stage .sw{width:30px;min-height:30px;height:30px;padding:0;display:grid;place-items:center}
-.stage .er{width:auto;padding:0 8px}
-.sw i{width:20px;height:20px;border-radius:5px;display:block;border:1px solid rgba(0,0,0,.25)}
-.stage .sw[aria-pressed=true]{background:var(--panel);color:var(--ink);border:3px solid var(--ink)}
-.sw b{font-size:14px;line-height:1}
-.playing header{height:48px;padding:6px 16px}
-.playing header div{flex-wrap:nowrap}
-.playing h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.playing header button{min-height:34px;font-size:13px;flex:none}
-@media (max-width:699px){
-#game{padding:3px 4px 24px}
-.stage{height:calc(100vh - 35px);height:calc(100dvh - 35px);gap:3px}
-.stage .bar{gap:3px}
-.stage button{min-height:27px;padding:0 6px;font-size:12px;border-radius:7px}
-.stage .sw{width:26px;min-height:27px;height:27px}
-.stage .er{width:auto;padding:0 5px}
-#pal{padding-bottom:3px}
-.playing header{height:32px;padding:2px 8px}
-.playing h1{font-size:16px}
-.playing header button{min-height:26px;font-size:12px;padding:0 8px;border-radius:7px}
-}
-.board{position:relative;flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
-#vp{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
-#vp.paint{touch-action:none}
+.playing{overflow:hidden;background:#000}
+.playing header{height:32px;padding:0 8px 0 0;background:#0b0b0d repeating-radial-gradient(circle at 50% 160%,#17171b 0 6px,#0b0b0d 6px 14px);border-bottom:1px solid #333}
+.playing header div{max-width:none;height:100%;flex-direction:row-reverse;justify-content:flex-end;flex-wrap:nowrap;gap:10px}
+.playing h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playing header button{min-height:0;height:100%;width:44px;padding:0;font-size:0;border:0;border-radius:0;background:linear-gradient(#444,#111);flex:none}
+.playing header button::before{content:'';display:block;width:10px;height:10px;margin:0 auto;border:solid #fff;border-width:0 0 3px 3px;transform:translateX(3px) rotate(45deg)}
+#game{max-width:none;padding:0;display:block}
+.stage{position:relative;height:calc(100vh - 32px);height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#000;padding-bottom:env(safe-area-inset-bottom)}
+.board{position:relative;flex:1;min-height:0;overflow:hidden;background:#efeeea;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#vp{position:absolute;inset:0;overflow:auto;scrollbar-width:none;touch-action:none}
+#vp::-webkit-scrollbar{display:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#cl,#ct{position:absolute;left:0;top:0;touch-action:none;cursor:grab}
-#msg{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;padding:8px 12px;font-size:14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
-#msg.good{border-color:var(--ok)}#msg.bad{border-color:var(--acc)}
-#win{background:var(--panel);border:2px solid var(--ok);border-radius:14px;padding:16px;gap:14px;align-items:center;flex-wrap:wrap;display:flex}
-#win img{width:240px;height:240px;image-rendering:pixelated;border-radius:8px;object-fit:contain}
-#win h2{margin:0 0 4px;font-size:30px;line-height:1.1}
-details{color:var(--mute);font-size:15px}
-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
+#msg{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;padding:8px 12px;font-size:14px;border-radius:8px;background:#1c1c1ff2;color:#fff;border:2px solid #777}
+#msg.good{border-color:#6fbf5a}#msg.bad{border-color:#ff5a64}
+#pb{height:3px;background:#2a2a2a}#pb i{display:block;height:100%;width:0;background:#e3d28f}
+#pal{display:flex;gap:2px;padding:3px 2px;background:#000}
+#pal button{flex:1 1 0;min-height:0;height:32px;padding:0;border:2px solid #777;border-radius:4px;box-shadow:inset 0 0 5px #000}
+#pal .er{flex:0 0 48px;background:#f3ecd0;color:#222;font-size:12px;box-shadow:none}
+#pal button[aria-pressed=true]{border:3px solid #fff;outline:1px solid #000;outline-offset:-4px}
+#pal .er[aria-pressed=true]{background:#fff;color:#000;border-color:#b8232b}
+#tools{display:flex;justify-content:space-between;gap:2px;padding:2px 4px;background:linear-gradient(#efe2ab,#d9c67e);border-top:2px solid #f8efc8}
+#tools button{flex:0 1 40px;min-height:0;height:32px;padding:0;border:0;border-radius:6px;background:none;color:#2b2718;display:grid;place-items:center}
+#tools button[aria-pressed=true]{background:#fffbe6;box-shadow:0 0 6px #fff}
+#tools button:disabled{opacity:.35}
+#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pop{position:absolute;z-index:2;background:#f8f2da;color:#24201a;border:1px solid #a8965a;border-radius:10px;box-shadow:0 6px 24px #0008}
+#more{right:6px;bottom:42px;width:min(300px,calc(100% - 12px));max-height:80%;overflow:auto;padding:6px;display:grid;gap:4px;font-size:14px}
+.pop button{min-height:38px;font-size:14px;background:#fffdf4;color:#24201a;border-color:#d8c98f}
+#more summary{min-height:38px;padding:0 12px;cursor:pointer;display:flex;align-items:center;font-weight:600}
+#more p{margin:0 12px 8px}
+#rs{padding:0 12px}#rs:empty{display:none}
+#win{left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92%);max-height:94%;overflow:auto;padding:16px;display:grid;gap:10px;justify-items:center;text-align:center}
+#win img{width:min(240px,60vw);height:min(240px,60vw);image-rendering:pixelated;object-fit:contain}
+#win h2{margin:0;font-size:26px;line-height:1.1}#win p{margin:0}
 </style>
 </head>
 <body>
@@ -102,25 +98,31 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 
 <main class="wrap" id="game" hidden>
 <div class="stage">
-<div class="bar">
-<button id="mPaint" aria-pressed="true">Paint</button>
-<button id="mMove" aria-pressed="false">Move</button>
-<button id="zOut" aria-label="Zoom out">−</button>
-<button id="zIn" aria-label="Zoom in">+</button>
-<button id="fit" aria-pressed="false">Fit</button>
-<button id="marg" aria-pressed="false">All clues</button>
-<button id="undo">Undo</button>
-<button id="check">Check</button>
+<div class="board" id="board"><div id="vp"><div id="sp"></div></div><canvas id="cv"></canvas><div id="msg" aria-live="polite" hidden></div></div>
+<div id="pb"><i></i></div>
+<div id="pal" aria-label="Colours"></div>
+<div id="tools">
+<button id="mPaint" aria-label="Paint" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button>
+<button id="mX" aria-label="Mark blank" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+<button id="mMove" aria-label="Move" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
+<button id="zOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M7 10h6"/></svg></button>
+<button id="zIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button>
+<button id="fit" aria-label="Show whole puzzle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L3 10l5 5M3 10h11a6 6 0 0 1 6 6v2"/></svg></button>
+<button id="redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l5 5-5 5M21 10H10a6 6 0 0 0-6 6v2"/></svg></button>
+<button id="menu" aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/></svg></button>
 </div>
-<div class="board"><div id="vp" class="paint"><div id="sp"></div></div><canvas id="cv"></canvas><div id="cl"></div><div id="ct"></div><div id="msg" aria-live="polite" hidden></div></div>
-<div class="bar" id="pal" aria-label="Colours"></div>
-</div>
-<div id="win" hidden><img id="winImg" alt="The finished picture"><div><h2>You solved it!</h2><p id="winTxt"></p></div></div>
+<div id="more" class="pop" hidden>
+<button id="check">Check for mistakes</button>
+<button id="marg"></button>
+<button id="reset">Start over</button><span id="rs"></span>
 <details><summary>How to play</summary>
 <p>Each number is a run of cells in that colour, in order from left to right or top to bottom. Runs of the same colour have at least one blank cell between them. Runs of different colours can touch.</p>
-<p>Pick a colour and tap or drag to fill cells. Use ✕ to mark cells you know are blank, and Eraser to clear. Paint fills cells, Move lets you scroll around the grid. Fit shows the whole grid, and All clues shows the clues on the left and top. If a line is marked …, drag its clues to see the rest. Clues fade when their line matches. Check shows how many filled cells are wrong. Progress is saved on this device.</p>
-</details>
-<div class="bar"><button id="reset">Start over</button><span id="rs" style="color:var(--mute);font-size:14px"></span></div>
+<p>Pick a colour, then tap or drag to fill cells. Pinch to zoom, and drag with two fingers to move around. The clues on the right and bottom repeat the ones on the left and top. If a line is marked …, drag its clues to see the rest. Clues fade when their line matches.</p>
+<p>Progress is saved on this device.</p></details>
+</div>
+<div id="win" class="pop" hidden><img id="winImg" alt="The finished picture"><h2>You solved it!</h2><p id="winTxt"></p><button id="winX">Close</button></div>
+</div>
 </main>
 
 <script src="puzzles.js"></script>
@@ -171,104 +173,131 @@ function showHome(){
 $('back').onclick=()=>{saveNow();showHome()};
 
 /* ---------- game ---------- */
-let P,W,H,sol,user,BL,RC,CC,MR,MC,tool,paint=true,cs,showM,fitted=false,foc,flash=null,undoS=[];
+let P,W,H,sol,user,BL,RC,CC,MR,MC,tool,paint=true,cs,fitted=true,four=true,foc,flash=null,undoS=[],redoS=[];
 const vp=$('vp'),sp=$('sp'),cv=$('cv'),ctx=cv.getContext('2d');
 function clue(get,n){const o=[];let p=-1;for(let k=0;k<n;k++){const v=get(k);if(v===BL||v===EMPTY||v===X){p=-1;continue}if(v===p)o[o.length-1][1]++;else o.push([v,1]);p=v}return o}
 function enc(){return Array.from(user,v=>v===EMPTY?'.':v===X?'x':v.toString(36)).join('')}
 function dec(s){if(typeof s!=='string'||s.length!==W*H)return;for(let i=0;i<W*H;i++){const c=s[i];user[i]=c==='.'?EMPTY:c==='x'?X:parseInt(c,36)}}
 function saveNow(){if(!P)return;try{localStorage.setItem(progKey(P),enc())}catch(e){}}
 function openGame(i){
-  P=PZ.puzzles[i];W=P.w;H=P.h;BL=P.blank;sol=Uint8Array.from(P.cells,c=>parseInt(c,36));user=new Uint8Array(W*H).fill(EMPTY);dec(loadProg(P));undoS=[];flash=null;
+  P=PZ.puzzles[i];W=P.w;H=P.h;BL=P.blank;sol=Uint8Array.from(P.cells,c=>parseInt(c,36));user=new Uint8Array(W*H).fill(EMPTY);dec(loadProg(P));undoS=[];redoS=[];flash=null;
   RC=[];CC=[];for(let y=0;y<H;y++)RC.push(clue(k=>sol[y*W+k],W));for(let x=0;x<W;x++)CC.push(clue(k=>sol[k*W+x],H));
   MR=Math.max(1,...RC.map(c=>c.length));MC=Math.max(1,...CC.map(c=>c.length));
   const used=[...new Set(sol)].filter(v=>v!==BL).sort((a,b)=>a-b);tool=used[0];
-  $('pal').innerHTML=used.map(v=>`<button class="sw" data-v="${v}" aria-label="Colour ${v+1}"><i style="background:${P.pal[v]}"></i></button>`).join('')+`<button class="sw er" data-v="${EMPTY}">Eraser</button><button class="sw" data-v="${X}" aria-label="Mark blank"><b>✕</b></button>`;
-  palUI();cs=clueCs();showM=innerWidth<900;fitted=!showM;foc=[0,0];kx=ky=0;
-  $('home').hidden=true;$('game').hidden=false;$('back').hidden=false;$('title').textContent=P.name;$('win').hidden=true;msg('');document.body.classList.add('playing');scrollTo(0,0);
-  layout();vp.scrollLeft=vp.scrollTop=0;draw();won(true);
+  $('pal').innerHTML=used.map(v=>`<button data-v="${v}" aria-label="Colour ${v+1}" style="background:${P.pal[v]}"></button>`).join('')+`<button class="er" data-v="${EMPTY}">Eraser</button>`;
+  fitted=true;foc=[0,0];K={l:0,r:0,t:0,b:0};
+  $('home').hidden=true;$('game').hidden=false;$('back').hidden=false;$('title').textContent=P.name;$('win').hidden=true;closeMenu();msg('');document.body.classList.add('playing');scrollTo(0,0);
+  setMode(true);layout();changed();
 }
-function palUI(){for(const b of $('pal').children)b.ariaPressed=+b.dataset.v===tool}
-$('pal').onclick=e=>{const b=e.target.closest('.sw');if(b){tool=+b.dataset.v;palUI()}};
-// Clue chips shrink before the clue area is cut off; past `share` of the board, the rest is reached by dragging.
-let kx=0,ky=0;const clueCs=()=>innerWidth<700?14:16,share=()=>innerWidth<700?.5:.6;
-const chipLen=(n,size)=>Math.max(11,Math.min(16,Math.floor(size*share()/n)));
-const rw=()=>chipLen(MR,vp.clientWidth),ch=()=>chipLen(MC,vp.clientHeight);
-const mw=()=>showM?Math.min(MR*rw(),Math.floor(vp.clientWidth*share())):0,mh=()=>showM?Math.min(MC*ch(),Math.floor(vp.clientHeight*share())):0;
-const pan=(dx,dy)=>{kx=Math.max(0,Math.min(MR*rw()-mw(),kx+dx));ky=Math.max(0,Math.min(MC*ch()-mh(),ky+dy));req()};
-// Centres a grid smaller than the board; 0 once it scrolls.
-const gx=()=>showM?0:Math.max(0,Math.floor((vp.clientWidth-W*cs-2)/2)),gy=()=>showM?0:Math.max(0,Math.floor((vp.clientHeight-H*cs-2)/2));
-const fitCs=()=>Math.max(2,Math.min(36,Math.floor(Math.min((vp.clientWidth-2)/W,(vp.clientHeight-2)/H))));
-function layout(){if(!P||$('game').hidden)return;if(fitted)cs=fitCs();$('fit').ariaPressed=fitted;$('marg').ariaPressed=showM;kx=Math.min(kx,Math.max(0,MR*rw()-mw()));ky=Math.min(ky,Math.max(0,MC*ch()-mh()));$('cl').style.cssText=`top:${mh()}px;width:${mw()}px;height:${vp.clientHeight-mh()}px`;$('ct').style.cssText=`left:${mw()}px;height:${mh()}px;width:${vp.clientWidth-mw()}px`;sp.style.width=(mw()+W*cs+2)+'px';sp.style.height=(mh()+H*cs+2)+'px';const d=devicePixelRatio||1;cv.width=vp.clientWidth*d;cv.height=vp.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+function pick(v){tool=v;setMode(true)}
+$('pal').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.v)};
+function setMode(p){paint=p;$('mPaint').ariaPressed=p&&tool!==X;$('mX').ariaPressed=p&&tool===X;$('mMove').ariaPressed=!p;for(const b of $('pal').children)b.ariaPressed=p&&+b.dataset.v===tool}
+
+// Clue panes sit on each side of the grid. K is how far each has been dragged.
+let K={l:0,r:0,t:0,b:0},G;
+const board=$('board'),chipLen=c=>c<11?c:Math.max(11,Math.min(22,Math.round(c*.8)));
+function geo(c){const VW=vp.clientWidth,VH=vp.clientHeight,k=chipLen(c),n=four?2:1;
+  // Each pane takes its share of the board, or more where the grid leaves space.
+  const L=Math.min(MR*k,Math.max(VW*(four?.2:.42),(VW-W*c)/n)),T=Math.min(MC*k,Math.max(VH*(four?.2:.42),(VH-H*c)/n)),R=four?L:0,B=four?T:0;
+  const GW=Math.min(W*c,VW-L-R),GH=Math.min(H*c,VH-T-B);
+  return{VW,VH,k,L,T,R,B,GW,GH,X:Math.max(0,VW-L-R-GW)/2+L,Y:Math.max(0,VH-T-B-GH)/2+T}}
+function fitCs(){let c=36;for(;c>1.5;c-=.1){const g=geo(c);if(g.GW>=W*c-.01&&g.GH>=H*c-.01)break}return c}
+function layout(){if(!P||$('game').hidden||!vp.clientWidth)return;if(fitted)cs=fitCs();G=geo(cs);pan('l',0);pan('t',0);pan('r',0);pan('b',0);
+  sp.style.width=G.VW+W*cs-G.GW+'px';sp.style.height=G.VH+H*cs-G.GH+'px';
+  const d=devicePixelRatio||1,w=Math.round(G.VW*d),h=Math.round(G.VH*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}ctx.setTransform(d,0,0,d,0,0);draw()}
+// Longest clue line on screen, so a pane can't be dragged until it is empty.
+function longest(row){const a=Math.max(0,Math.floor((row?vp.scrollTop:vp.scrollLeft)/cs)),n=Math.ceil((row?G.GH:G.GW)/cs)+1;return Math.max(0,...(row?RC:CC).slice(a,a+n).map(c=>c.length))}
+function pan(s,d){const row=s==='l'||s==='r',max=longest(row)*G.k-(row?G.L:G.T);K[s]=Math.max(0,Math.min(max,K[s]+d))}
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+const dark=h=>{const n=parseInt(h.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11<75};
 function draw(){
-  if(!P)return;
-  const VW=vp.clientWidth,VH=vp.clientHeight,MW=mw(),MH=mh(),ox=MW+gx()-vp.scrollLeft,oy=MH+gy()-vp.scrollTop,bg=getComputedStyle(document.body).backgroundColor;
-  ctx.clearRect(0,0,VW,VH);
-  const x0=Math.max(0,Math.floor((MW-ox)/cs)),x1=Math.min(W,Math.ceil((VW-ox)/cs)),y0=Math.max(0,Math.floor((MH-oy)/cs)),y1=Math.min(H,Math.ceil((VH-oy)/cs));
-  ctx.save();ctx.beginPath();ctx.rect(MW,MH,VW-MW,VH-MH);ctx.clip();
-  ctx.fillStyle='#fffdf8';ctx.fillRect(ox,oy,W*cs,H*cs);
-  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=user[y*W+x],px=ox+x*cs,py=oy+y*cs;
-    if(v===X){ctx.strokeStyle='#9a8b7a';ctx.lineWidth=1.2;const m=cs*.28;ctx.beginPath();ctx.moveTo(px+m,py+m);ctx.lineTo(px+cs-m,py+cs-m);ctx.moveTo(px+cs-m,py+m);ctx.lineTo(px+m,py+cs-m);ctx.stroke()}
-    else if(v!==EMPTY){ctx.fillStyle=P.pal[v];ctx.fillRect(px,py,cs,cs)}}
-  ctx.fillStyle='rgba(184,35,43,.10)';ctx.fillRect(ox,oy+foc[1]*cs,W*cs,cs);ctx.fillRect(ox+foc[0]*cs,oy,cs,H*cs);
-  ctx.lineWidth=1;ctx.strokeStyle='rgba(60,40,20,.18)';ctx.beginPath();
-  for(let k=x0;k<=x1;k++){const p=Math.round(ox+k*cs)+.5;ctx.moveTo(p,oy+y0*cs);ctx.lineTo(p,oy+y1*cs)}
-  for(let k=y0;k<=y1;k++){const p=Math.round(oy+k*cs)+.5;ctx.moveTo(ox+x0*cs,p);ctx.lineTo(ox+x1*cs,p)}ctx.stroke();
-  ctx.strokeStyle='rgba(60,40,20,.55)';ctx.beginPath();
-  for(let k=Math.ceil(x0/5)*5;k<=x1;k+=5){const p=Math.round(ox+k*cs)+.5;ctx.moveTo(p,oy+y0*cs);ctx.lineTo(p,oy+y1*cs)}
-  for(let k=Math.ceil(y0/5)*5;k<=y1;k+=5){const p=Math.round(oy+k*cs)+.5;ctx.moveTo(ox+x0*cs,p);ctx.lineTo(ox+x1*cs,p)}ctx.stroke();
-  ctx.strokeStyle='#b8232b';ctx.lineWidth=2;ctx.strokeRect(ox+foc[0]*cs+1,oy+foc[1]*cs+1,cs-2,cs-2);
-  if(flash){ctx.strokeStyle='#ff00b4';for(const i of flash){const x=i%W,y=(i/W)|0;if(x>=x0&&x<x1&&y>=y0&&y<y1)ctx.strokeRect(ox+x*cs+1,oy+y*cs+1,cs-2,cs-2)}}
-  ctx.restore();
-  if(showM){const w=rw(),h=ch();ctx.textAlign='center';ctx.textBaseline='middle';
-    const chip=(t,bgc,px,py,a,b)=>{ctx.fillStyle=bgc;ctx.fillRect(px+.5,py+.5,a-1,b-1);if(cs<11)return;ctx.font=`700 ${Math.min(b*.8,cs*.7,a/(String(t).length>1?1.3:.8))}px Figtree,system-ui,sans-serif`;ctx.fillStyle=bgc==='#8a7d70'?'#fff':ink(bgc);ctx.fillText(t,px+a/2,py+b/2+.5)};
-    const more='#8a7d70';
-    ctx.save();ctx.beginPath();ctx.rect(0,MH,MW,VH-MH);ctx.clip();ctx.fillStyle=bg;ctx.fillRect(0,MH,MW,VH);
-    for(let y=y0;y<y1;y++){const c=RC[y],py=oy+y*cs,p0=MW-c.length*w+kx;ctx.globalAlpha=lineOK(k=>user[y*W+k],W,c)?.3:1;
-      c.forEach((q,j)=>{const px=p0+j*w;if(px>-w&&px<MW)chip(q[1],P.pal[q[0]],px,py,w,cs)});if(p0<-1)chip('…',more,0,py,w,cs)}
-    ctx.restore();ctx.save();ctx.beginPath();ctx.rect(MW,0,VW-MW,MH);ctx.clip();ctx.fillStyle=bg;ctx.fillRect(MW,0,VW,MH);
-    for(let x=x0;x<x1;x++){const c=CC[x],px=ox+x*cs,p0=MH-c.length*h+ky;ctx.globalAlpha=lineOK(k=>user[k*W+x],H,c)?.3:1;
-      c.forEach((q,j)=>{const py=p0+j*h;if(py>-h&&py<MH)chip(q[1],P.pal[q[0]],px,py,cs,h)});if(p0<-1)chip('…',more,px,0,cs,h)}
-    ctx.restore();ctx.fillStyle=bg;ctx.fillRect(0,0,MW,MH)}
+  if(!P||!G)return;
+  const{VW,VH,k,L,T,R,B,GW,GH,X:gx,Y:gy}=G,d=devicePixelRatio||1,S=v=>Math.round(v*d)/d,ox=gx-vp.scrollLeft,oy=gy-vp.scrollTop;
+  const px=x=>S(ox+x*cs),py=y=>S(oy+y*cs),x0=Math.max(0,Math.floor((gx-ox)/cs)),x1=Math.min(W,Math.ceil((gx+GW-ox)/cs)),y0=Math.max(0,Math.floor((gy-oy)/cs)),y1=Math.min(H,Math.ceil((gy+GH-oy)/cs));
+  const clip=(x,y,w,h,f)=>{ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();f();ctx.restore()};
+  const lines=(col,step,lw)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();const o=lw*d%2?.5/d:0;
+    for(let i=Math.ceil(x0/step)*step;i<=x1;i+=step){ctx.moveTo(px(i)+o,py(y0));ctx.lineTo(px(i)+o,py(y1))}
+    for(let i=Math.ceil(y0/step)*step;i<=y1;i+=step){ctx.moveTo(px(x0),py(i)+o);ctx.lineTo(px(x1),py(i)+o)}ctx.stroke()};
+  ctx.fillStyle='#efeeea';ctx.fillRect(0,0,VW,VH);
+  clip(gx,gy,GW,GH,()=>{
+    ctx.fillStyle='#2c2c2f';ctx.fillRect(gx,gy,GW,GH);lines('rgba(255,255,255,.2)',1,1/d);
+    const edge=P.pal.map(dark);
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=user[y*W+x];if(v===EMPTY)continue;const a=px(x),b=py(y),w=px(x+1)-a,h=py(y+1)-b;
+      if(v===X){ctx.strokeStyle='#c9c9c9';ctx.lineWidth=1;const m=cs*.28;ctx.beginPath();ctx.moveTo(a+m,b+m);ctx.lineTo(a+w-m,b+h-m);ctx.moveTo(a+w-m,b+m);ctx.lineTo(a+m,b+h-m);ctx.stroke()}
+      // Dark colours get a light rim so they stand out from empty cells.
+      else{ctx.fillStyle=P.pal[v];ctx.fillRect(a,b,w,h);if(edge[v]&&cs>=4){ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=1/d;ctx.strokeRect(a+1/d,b+1/d,w-2/d,h-2/d)}}}
+    ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(gx,py(foc[1]),GW,cs);ctx.fillRect(px(foc[0]),gy,cs,GH);
+    lines('rgba(255,255,255,.55)',5,1/d);lines('rgba(255,255,255,.75)',10,cs<6?1/d:Math.max(1,2/d));
+    ctx.lineWidth=2;ctx.strokeStyle='#ffe15a';if(cs>=6)ctx.strokeRect(px(foc[0])+1,py(foc[1])+1,cs-2,cs-2);
+    if(flash){ctx.strokeStyle='#ff3ec8';for(const i of flash){const x=i%W,y=(i/W)|0;if(x>=x0&&x<x1&&y>=y0&&y<y1)ctx.strokeRect(px(x)+1,py(y)+1,Math.max(1,cs-2),Math.max(1,cs-2))}}});
+  ctx.textAlign='center';ctx.textBaseline='middle';const gap=cs>=6?.5:0;
+  const chip=(t,c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x+gap,y+gap,w-2*gap,h-2*gap);if(cs<9)return;ctx.font=`700 ${Math.min(h*.8,w*.8,w/(String(t).length>1?1.25:.8))}px Figtree,system-ui,sans-serif`;ctx.fillStyle=ink(c);ctx.fillText(t,x+w/2,y+h/2+.5)};
+  const MORE='#6b6353',okR=[],okC=[];for(let y=y0;y<y1;y++)okR[y]=lineOK(i=>user[y*W+i],W,RC[y]);for(let x=x0;x<x1;x++)okC[x]=lineOK(i=>user[i*W+x],H,CC[x]);
+  // `row` panes list clues along x, the others along y; `end` panes line the last clue up with the grid.
+  const pane=(x,y,w,h,row,end,off)=>{if(w<=0||h<=0)return;clip(x,y,w,h,()=>{ctx.fillStyle='#efe6bd';ctx.fillRect(x,y,w,h);ctx.fillStyle='#fff7a8';
+    row?ctx.fillRect(x,py(foc[1]),w,cs):ctx.fillRect(px(foc[0]),y,cs,h);
+    const p=row?x:y,len=row?w:h,at=(t,c,s,i)=>row?chip(t,c,s,py(i),k,py(i+1)-py(i)):chip(t,c,px(i),s,px(i+1)-px(i),k);
+    for(let i=row?y0:x0;i<(row?y1:x1);i++){const c=(row?RC:CC)[i],s=end?p+len-c.length*k+off:p-off;ctx.globalAlpha=(row?okR:okC)[i]?.3:1;
+      c.forEach((q,j)=>{const a=s+j*k;if(a>p-k&&a<p+len)at(q[1],P.pal[q[0]],a,i)});
+      if(cs>=9){if(end&&s<p-1)at('…',MORE,p,i);if(!end&&s+c.length*k>p+len+1)at('…',MORE,p+len-k,i)}}
+    ctx.globalAlpha=1})};
+  pane(gx-L,gy,L,GH,1,1,K.l);pane(gx+GW,gy,R,GH,1,0,K.r);pane(gx,gy-T,GW,T,0,1,K.t);pane(gx,gy+GH,GW,B,0,0,K.b);
+  ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.strokeRect(gx-.5,gy-.5,GW+1,GH+1);
 }
-vp.addEventListener('scroll',req,{passive:true});
+vp.addEventListener('scroll',()=>{if(!P||!G)return;for(const q of'lrtb')pan(q,0);req()},{passive:true});
 const ro=new ResizeObserver(layout);ro.observe(vp);
 function lineOK(get,n,c){const u=clue(get,n);return u.length===c.length&&u.every((r,i)=>r[0]===c[i][0]&&r[1]===c[i][1])}
-// The clue areas: dragging or scrolling along the clues pans them, across them scrolls the grid.
-for(const[id,row]of[['cl',1],['ct',0]]){const el=$(id);let at=null;
-  const by=(dx,dy)=>{if(row){pan(dx,0);vp.scrollTop-=dy}else{pan(0,dy);vp.scrollLeft-=dx}};
-  el.onpointerdown=e=>{at=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
-  el.onpointermove=e=>{if(!at)return;by(e.clientX-at[0],e.clientY-at[1]);at=[e.clientX,e.clientY]};
-  el.onpointerup=el.onpointercancel=()=>{at=null};
-  el.addEventListener('wheel',e=>{e.preventDefault();by(-e.deltaX,-e.deltaY)},{passive:false})}
-function cellAt(e){const r=vp.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(px<mw()||py<mh())return null;const x=Math.floor((px+vp.scrollLeft-mw()-gx())/cs),y=Math.floor((py+vp.scrollTop-mh()-gy())/cs);return x<0||y<0||x>=W||y>=H?null:[x,y]}
-let down=false,last=null,sx0=0,sy0=0;
+const pos=e=>{const r=board.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function side(x,y){const{X:a,Y:b,GW,GH,L,T,R,B}=G,ix=x>=a&&x<a+GW,iy=y>=b&&y<b+GH;return ix&&iy?'g':iy&&x<a&&x>=a-L?'l':iy&&x>=a+GW&&x<a+GW+R?'r':ix&&y<b&&y>=b-T?'t':ix&&y>=b+GH&&y<b+GH+B?'b':''}
+function cellAt(x,y){if(side(x,y)!=='g')return null;return[Math.min(W-1,Math.floor((x-G.X+vp.scrollLeft)/cs)),Math.min(H-1,Math.floor((y-G.Y+vp.scrollTop)/cs))]}
 const put=(x,y)=>{user[y*W+x]=tool};
-vp.addEventListener('pointerdown',e=>{sx0=e.clientX;sy0=e.clientY;const c=cellAt(e);if(!paint||!c)return;e.preventDefault();undoS.push(user.slice());if(undoS.length>60)undoS.shift();flash=null;down=true;last=c;vp.setPointerCapture(e.pointerId);put(...c);foc=c;draw()});
-vp.addEventListener('pointermove',e=>{if(!down)return;const c=cellAt(e);if(!c||(c[0]===last[0]&&c[1]===last[1]))return;const n=Math.max(Math.abs(c[0]-last[0]),Math.abs(c[1]-last[1]));for(let k=1;k<=n;k++)put(Math.round(last[0]+(c[0]-last[0])*k/n),Math.round(last[1]+(c[1]-last[1])*k/n));last=c;foc=c;req()});
-vp.addEventListener('pointerup',e=>{if(down){down=false;saveNow();won();return}if(!paint&&Math.hypot(e.clientX-sx0,e.clientY-sy0)<8){const c=cellAt(e);if(c){foc=c;draw()}}});
-vp.addEventListener('pointercancel',()=>{if(down){down=false;saveNow()}});
-function setMode(p){paint=p;$('mPaint').ariaPressed=p;$('mMove').ariaPressed=!p;vp.classList.toggle('paint',p)}
-$('mPaint').onclick=()=>setMode(true);$('mMove').onclick=()=>setMode(false);
-// Changes zoom and pinned clues, keeping the cell at `at` (default: mid-view) centred.
-function view(n,m,fit,at){const w=()=>vp.clientWidth+mw(),h=()=>vp.clientHeight+mh();
-  const[cx,cy]=at||[(vp.scrollLeft+w()/2-mw()-gx())/cs,(vp.scrollTop+h()/2-mh()-gy())/cs];
-  cs=n;showM=m;fitted=fit;layout();vp.scrollLeft=cx*cs+mw()-w()/2;vp.scrollTop=cy*cs+mh()-h()/2;draw()}
-function zoom(d){view(Math.max(showM?11:Math.min(6,fitCs()),Math.min(36,cs+d)),showM,false,fitted?[foc[0]+.5,foc[1]+.5]:null)}
-$('zIn').onclick=()=>zoom(2);$('zOut').onclick=()=>zoom(-2);
-$('fit').onclick=()=>view(cs,false,true);
-// Clue numbers need cells of 11px or more to be drawn.
-$('marg').onclick=()=>view(showM?cs:Math.max(cs,clueCs()),!showM,false,fitted?[foc[0]+.5,foc[1]+.5]:null);
-$('undo').onclick=()=>{if(!undoS.length)return;user=undoS.pop();flash=null;saveNow();draw()};
+// Zooms to c, keeping the cell under (x,y) in place.
+function zoomTo(c,x=G.VW/2,y=G.VH/2){const u=(x-G.X+vp.scrollLeft)/cs,v=(y-G.Y+vp.scrollTop)/cs,f=fitCs();fitted=c<=f+.05;cs=Math.min(Math.max(40,f),c);layout();vp.scrollLeft=u*cs+G.X-x;vp.scrollTop=v*cs+G.Y-y;draw()}
+function drag(s,dx,dy){if(s==='l'||s==='r'){pan(s,s==='l'?dx:-dx);vp.scrollTop-=dy}else if(s==='t'||s==='b'){pan(s,s==='t'?dy:-dy);vp.scrollLeft-=dx}else{vp.scrollLeft-=dx;vp.scrollTop-=dy}req()}
+
+// One pointer paints, drags or taps; a second one turns it into a pinch and takes back the stroke.
+const pts=new Map();let act='',from,last,where,pinch;
+const two=()=>{const[a,b]=[...pts.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+board.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();closeMenu();const q=pos(e);pts.set(e.pointerId,q);try{board.setPointerCapture(e.pointerId)}catch(x){}
+  if(pts.size===2){if(act==='paint')user=undoS.pop();act='pinch';pinch={...two(),cs};draw();return}
+  if(pts.size>2)return;
+  from=last=q;where=side(...q);const c=cellAt(...q);
+  if(c&&e.pointerType==='touch'&&cs<7){act='tapzoom';return}
+  if(!paint||!c){act='drag';return}
+  act='paint';undoS.push(user.slice());if(undoS.length>60)undoS.shift();flash=null;last=c;put(...c);foc=c;draw()});
+board.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const q=pos(e);pts.set(e.pointerId,q);
+  if(act==='pinch'&&pts.size>1){const n=two();zoomTo(Math.max(fitCs(),pinch.cs*n.d/pinch.d),pinch.x,pinch.y);vp.scrollLeft-=n.x-pinch.x;vp.scrollTop-=n.y-pinch.y;pinch={...n,cs:pinch.cs,d:pinch.d};return}
+  if(act==='drag'){drag(where,q[0]-last[0],q[1]-last[1]);last=q;return}
+  if(act!=='paint')return;const c=cellAt(...q);if(!c||(c[0]===last[0]&&c[1]===last[1]))return;
+  const n=Math.max(Math.abs(c[0]-last[0]),Math.abs(c[1]-last[1]));for(let k=1;k<=n;k++)put(Math.round(last[0]+(c[0]-last[0])*k/n),Math.round(last[1]+(c[1]-last[1])*k/n));last=c;foc=c;req()});
+function lift(e){if(!pts.delete(e.pointerId))return;const a=act,q=pos(e),still=from&&Math.hypot(q[0]-from[0],q[1]-from[1])<8;if(!pts.size||a!=='pinch')act='';
+  if(a==='paint'){redoS=[];changed();won()}
+  else if(e.type==='pointerup'&&still&&a==='tapzoom'){const c=cellAt(...q);if(c)foc=c;zoomTo(16,...q)}
+  else if(e.type==='pointerup'&&still&&a==='drag'){const c=cellAt(...q);if(c){foc=c;draw()}}}
+board.addEventListener('pointerup',lift);board.addEventListener('pointercancel',lift);
+board.addEventListener('wheel',e=>{const q=pos(e),s=side(...q);
+  if(e.ctrlKey){e.preventDefault();zoomTo(Math.max(fitCs(),cs*Math.exp(-e.deltaY*.01)),...q)}
+  else if('lrtb'.includes(s)&&s){e.preventDefault();drag(s,-e.deltaX,-e.deltaY)}},{passive:false});
+function changed(){saveNow();$('undo').disabled=!undoS.length;$('redo').disabled=!redoS.length;let t=0,f=0;for(let i=0;i<W*H;i++)if(sol[i]!==BL){t++;if(user[i]<X)f++}$('pb').firstChild.style.width=(t?f/t*100:0)+'%';draw()}
+$('mPaint').onclick=()=>{if(tool===X)tool=+$('pal').firstChild.dataset.v;setMode(true)};$('mX').onclick=()=>pick(X);$('mMove').onclick=()=>setMode(false);
+// Below 11px clue numbers can't be read, so the buttons skip those sizes.
+$('zIn').onclick=()=>zoomTo(cs<11?14:cs*1.25);$('zOut').onclick=()=>zoomTo(cs/1.25<11?0:cs/1.25);$('fit').onclick=()=>{K={l:0,r:0,t:0,b:0};zoomTo(0)};
+function closeMenu(){$('more').hidden=true;$('menu').ariaExpanded=false}
+$('menu').onclick=()=>{const h=!$('more').hidden;$('more').hidden=h;$('menu').ariaExpanded=!h};
+const sides=()=>{$('marg').textContent=four?'Clues on left and top only':'Clues on all four sides'};sides();
+$('marg').onclick=()=>{four=!four;sides();closeMenu();layout()};
+$('winX').onclick=()=>{$('win').hidden=true};
+$('undo').onclick=()=>{if(!undoS.length)return;redoS.push(user);user=undoS.pop();flash=null;changed()};
+$('redo').onclick=()=>{if(!redoS.length)return;undoS.push(user);user=redoS.pop();flash=null;changed();won()};
 let msgT;function msg(t,c){const m=$('msg');clearTimeout(msgT);m.textContent=t;m.className=c||'';m.hidden=!t;msgT=setTimeout(()=>{m.hidden=true},4000)}
-$('check').onclick=()=>{const bad=[];let left=0;for(let i=0;i<W*H;i++){const u=user[i],s=sol[i];if(u!==EMPTY&&u!==X&&u!==s)bad.push(i);if(s!==BL&&u!==s)left++}
+$('check').onclick=()=>{closeMenu();const bad=[];let left=0;for(let i=0;i<W*H;i++){const u=user[i],s=sol[i];if(u!==EMPTY&&u!==X&&u!==s)bad.push(i);if(s!==BL&&u!==s)left++}
   flash=bad.length?bad:null;draw();
   if(!bad.length)msg(left?`No mistakes so far. ${left} cells still to fill.`:'All correct!','good');else{msg(`${bad.length} filled ${bad.length===1?'cell is':'cells are'} wrong, outlined in pink.`,'bad');setTimeout(()=>{flash=null;draw()},4000)}};
 let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('rs').textContent='Tap Start over again to clear the whole grid.';setTimeout(()=>{armed=false;$('rs').textContent=''},4000);return}
-  armed=false;$('rs').textContent='';undoS.push(user.slice());user.fill(EMPTY);saveNow();draw();$('win').hidden=true;msg('Cleared. Undo brings it back.')};
+  armed=false;$('rs').textContent='';undoS.push(user.slice());redoS=[];user.fill(EMPTY);changed();closeMenu();$('win').hidden=true;msg('Cleared. Undo brings it back.')};
 function won(quiet){for(let i=0;i<W*H;i++){const s=sol[i],u=user[i];if(s!==BL&&u!==s)return;if(s===BL&&u!==EMPTY&&u!==X)return}
   try{localStorage.setItem(progKey(P)+'-done','1')}catch(e){}
-  $('winImg').src=pic(P);$('winTxt').textContent=P.message||'';$('win').hidden=false;msg('Solved!','good');if(!quiet)$('win').scrollIntoView({block:'nearest'})}
+  $('winImg').src=pic(P);$('winTxt').textContent=P.message||'';$('win').hidden=!!quiet}
 
 /* ---------- start ---------- */
 let saved=null;try{saved=localStorage.getItem(KP)}catch(e){}
